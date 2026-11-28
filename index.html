@@ -718,10 +718,12 @@ function defaultZikirs(){return [
   Z('w5','Yâ Mukallibel Kulûb','Ey kalpleri halden hale çeviren Allah’ım! Benim kalbimi dinin üzere sabit kıl.','يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَىٰ دِينِكَ',[100],'','weekly','Yâ mukallibel kulûb! Sebbit kalbî alâ dînik.'),
   Z('w1','Rabbi Yessir Velâ Tuassir, Rabbi Temmim Bilhayr','Rabbim, kolaylaştır, zorlaştırma; Rabbim, hayırla tamamla.','رَبِّ يَسِّرْ وَلَا تُعَسِّرْ رَبِّ تَمِّمْ بِالْخَيْرِ',[100],'','weekly'),
   Z('w3','Rabbi Zidnî İlmen','','رَبِّ زِدْنِي عِلْمًا',[100],'','weekly'),
+  Z('w6','Tıbbül Kulûb Salâtı','Ey Allah’ım! Kalplerin tabîbi ve devası, vücutların afiyeti ve şifâsı, gözlerin nûru ve ziyâsı olan Muhammed’e, âline ve ashâbına salât ve selâm eyle.','اللَّهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ طِبِّ الْقُلُوبِ وَدَوَائِهَا وَعَافِيَةِ الْأَبْدَانِ وَشِفَائِهَا وَنُورِ الْأَبْصَارِ وَضِيَائِهَا وَعَلَىٰ آلِهِ وَصَحْبِهِ وَسَلِّمْ',[100],'Okunuşu: Allâhümme salli alâ seyyidinâ Muhammedin tıbbi’l-kulûbi ve devâihâ ve âfiyeti’l-ebdâni ve şifâihâ ve nûri’l-ebsâri ve dıyâihâ ve alâ âlihî ve sahbihî ve sellim.','weekly'),
+  Z('w7','Salât-ı Tefriciye','Allah’ım! Efendimiz Muhammed’e kâmil bir salât ile salât ve selâm eyle! O öyle bir zâttır ki, kendisiyle düğümler çözülür, sıkıntılar kolaylaşır, ihtiyaçlar hallolur, arzulara kavuşulur ve güzel sonuçlara ulaşılır. Kendisinin yüzü suyu hürmetine yağmur istenir. Her göz açıp kapamada ve her nefeste, Senin bildiğin varlıklar sayısınca O’nun âline ve ashâbına da salât ve selâm olsun.','اللَّهُمَّ صَلِّ صَلَاةً كَامِلَةً وَسَلِّمْ سَلَامًا تَامًّا عَلَىٰ سَيِّدِنَا مُحَمَّدٍ الَّذِي تَنْحَلُّ بِهِ الْعُقَدُ وَتَنْفَرِجُ بِهِ الْكُرَبُ وَتُقْضَىٰ بِهِ الْحَوَائِجُ وَتُنَالُ بِهِ الرَّغَائِبُ وَحُسْنُ الْخَوَاتِمِ وَيُسْتَسْقَى الْغَمَامُ بِوَجْهِهِ الْكَرِيمِ وَعَلَىٰ آلِهِ وَصَحْبِهِ فِي كُلِّ لَمْحَةٍ وَنَفَسٍ بِعَدَدِ كُلِّ مَعْلُومٍ لَكَ',[4444],'Okunuşu: Allâhümme salli salâten kâmileten ve sellim selâmen tâmmen alâ seyyidinâ Muhammedinillezî tenhallü bihi’l-‘ukadu ve tenfericu bihi’l-kürabu ve tukdâ bihi’l-havâicu ve tünâlü bihi’r-rağâibu ve husnü’l-havâtimi ve yüsteska’l-ğamâmu bi-vechihi’l-kerîmi ve ‘alâ âlihî ve sahbihî fî-külli lemhatin ve nefesin bi-‘adedi külli ma’lûmin lek.','weekly'),
   Z('s1','Estağfirullah (1000)','','أَسْتَغْفِرُ اللّٰهَ',[1000],'','unlimited')
 ];}
 function defaultState(){return {
-  v:2,zl:16,lastBackup:0,backupSnooze:0,zikirs:defaultZikirs(),counts:{},period:{},active:'d1',
+  v:2,zl:18,lastBackup:0,backupSnooze:0,zikirs:defaultZikirs(),counts:{},period:{},active:'d1',
   totals:{reps:0,done:0},days:{},night:false,
   set:{theme:'dark',accent:'#38bdf8',sound:true,haptic:true,warn2:true,doneSound:true,volume:80,tapType:'ney',
        autoReset:true,autoAdvance:true,wake:false,vibStrength:'strong',lang:'tr'}
@@ -736,9 +738,9 @@ function load(){
       for(var k in d){if(!(k in j))j[k]=d[k];}
       for(var s in d.set){if(!(s in j.set))j.set[s]=d.set[s];}
       if(!Array.isArray(j.zikirs)||!j.zikirs.length)j.zikirs=d.zikirs;
-      if(oldZl===4||oldZl===5||oldZl===6||oldZl===7||oldZl===8||oldZl===9||oldZl===10||oldZl===11||oldZl===12||oldZl===13||oldZl===14||oldZl===15){ // yalnızca başlık/alt başlık güncellemesi: sıra, sayaç ve ayarlar korunur
+      if(oldZl===4||oldZl===5||oldZl===6||oldZl===7||oldZl===8||oldZl===9||oldZl===10||oldZl===11||oldZl===12||oldZl===13||oldZl===14||oldZl===15||oldZl===16||oldZl===17){ // yalnızca başlık/alt başlık güncellemesi: sıra, sayaç ve ayarlar korunur
         var dm={};d.zikirs.forEach(function(q){dm[q.id]=q;});
-        j.zikirs.forEach(function(q){var n=dm[q.id];if(n){q.name=n.name;q.sub=n.sub;if(q.id==='w1')q.arabic=n.arabic;if(q.id==='d1'||q.id==='w5'){q.hd=n.hd;q.note=n.note;}if(q.id==='d1'||q.id==='d22'||q.id==='d12'||q.id==='d13'||q.id==='d11')q.note=n.note;}});
+        j.zikirs.forEach(function(q){var n=dm[q.id];if(n){q.name=n.name;q.sub=n.sub;if(q.id==='w1')q.arabic=n.arabic;if(q.id==='d1'||q.id==='w5'||q.id==='w6'||q.id==='w7'){q.hd=n.hd;q.note=n.note;}if(q.id==='d1'||q.id==='d22'||q.id==='d12'||q.id==='d13'||q.id==='d11')q.note=n.note;}});
         d.zikirs.forEach(function(q){if((q.id.charAt(0)==='w'||q.id==='s1')&&!j.zikirs.some(function(x){return x.id===q.id;}))j.zikirs.push(q);}); // yeni haftalık zikirler sona eklenir
         (function(){ // kullanıcının eklediği "7 Fatiha Suresi": günlük gruba al, 2. sıraya koy
           var fi=-1;j.zikirs.forEach(function(q,i){if(fi<0&&/^7\s*f[aâ]tiha/i.test(String(q.name||'').trim()))fi=i;});
@@ -752,10 +754,10 @@ function load(){
           var seq=want.filter(function(k){return items[k];});
           slots.forEach(function(si,n){j.zikirs[si]=items[seq[n]];});
         })();
-        j.zl=16;
-      }else if(oldZl!==16){ // hazır liste güncellendi: eski hazır zikirleri yenisiyle değiştir, kendi eklediklerini koru
+        j.zl=18;
+      }else if(oldZl!==18){ // hazır liste güncellendi: eski hazır zikirleri yenisiyle değiştir, kendi eklediklerini koru
         var mine=j.zikirs.filter(function(q){return String(q.id).charAt(0)==='u';});
-        j.zikirs=d.zikirs.concat(mine);j.zl=16;j.active='d1';
+        j.zikirs=d.zikirs.concat(mine);j.zl=18;j.active='d1';
         j.counts={};mine.forEach(function(q){if(j.counts)j.counts[q.id]=0;});j.period={};
       }
       return j;
