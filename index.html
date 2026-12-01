@@ -1882,7 +1882,7 @@ function orPaint(){
 document.addEventListener('pointerdown',function(e){
   if(route!=='ortak'||OR.st!=='run'||!e.isPrimary)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  if(!e.target.closest('#view')||e.target.closest('button,a,input,nav,header,.card'))return;
+  if(e.target.closest('button,a,input,textarea,select,label,nav,header,#langpop,#toast'))return;
   OR.run++;vib(22);playTap();
   var n=$('#orN');if(n)n.textContent=OR.run;
   var C=2*Math.PI*96,rg=$('#orRing');if(rg)rg.setAttribute('stroke-dashoffset',(C*(1-Math.min(1,OR.run/OR.amt))).toFixed(1));
