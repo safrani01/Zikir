@@ -1721,12 +1721,12 @@ function orFinish(){
 }
 function orOpenRing(id){
   OR.id=id;OR.st='setup';OR.edit=false;OR.feed=[];OR.pres=0;
-  renderAll();orPing();orLoad();
+  renderAll();$('#view').scrollTop=0;orPing();orLoad();
 }
 function orBackToList(){
   var id=OR.id;
   if(OR.st==='run'&&OR.run>0){orQueue(OR.id,OR.run);toast('Çektiğiniz '+OR.run+' adet gönderiliyor');OR.run=0;orFlush();}
-  OR.st='list';OR.id=null;OR.sig='';renderAll();orLeave(id);orLoad();
+  OR.st='list';OR.id=null;OR.sig='';renderAll();$('#view').scrollTop=0;orLeave(id);orLoad();
 }
 
 /* ---- görünüm ---- */
@@ -1812,18 +1812,19 @@ function orDetail(){
    '<div class="col" style="gap:4px"><h1 class="t-lg">'+esc(r.n)+'</h1></div>'+
    '<div id="orPres" class="lab-s" style="font-size:13px;display:flex;align-items:center">'+orPresHtml()+'</div>'+
    '<div class="card" id="orProg">'+orProgHtml(r)+'</div>';
-  var info=(r.a?'<div class="card"><div class="arabic" style="font-size:26px;text-align:center;color:var(--accent-t);line-height:1.9">'+esc(r.a)+'</div></div>':'')+
-   (r.r?'<div class="card"><div class="lab-s" style="margin-bottom:4px">Okunuşu</div><p style="font-size:17px;line-height:1.7;font-weight:600;color:var(--accent-t)">'+esc(r.r)+'</p></div>':'')+
-   (r.m?'<div class="card"><p class="txt" style="font-size:14px;line-height:1.6;color:var(--var)">'+esc(r.m)+'</p></div>':'');
+  var infoA=(r.a?'<div class="card"><div class="arabic" style="font-size:26px;text-align:center;color:var(--accent-t);line-height:1.9">'+esc(r.a)+'</div></div>':'');
+  var infoR=(r.r?'<div class="card"><div class="lab-s" style="margin-bottom:4px">Okunuşu</div><p style="font-size:17px;line-height:1.7;font-weight:600;color:var(--accent-t)">'+esc(r.r)+'</p></div>':'');
+  var infoM=(r.m?'<div class="card"><p class="txt" style="font-size:14px;line-height:1.6;color:var(--var)">'+esc(r.m)+'</p></div>':'');
+  var info=infoA+infoR+infoM;
   var feed='<div class="card"><div class="t-sm" style="margin-bottom:4px">Son katılanlar</div><div id="orFeed">'+orFeedHtml()+'</div></div>';
   if(OR.st==='run'){
     var C=2*Math.PI*96,pr=Math.min(1,OR.run/OR.amt);
-    return '<div class="page">'+head+info+
+    return '<div class="page">'+orBack()+'<h1 class="t-lg">'+esc(r.n)+'</h1>'+infoA+
      '<div id="orRun" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0;touch-action:manipulation">'+
      '<div class="ringbox" id="orTap"><div class="halo"></div><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="96"/><circle id="orRing" cx="100" cy="100" r="96" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pr)).toFixed(1)+'"/></svg>'+
      '<div class="disc"><div id="orN" style="font:800 68px/1 var(--sans);letter-spacing:-.03em">'+OR.run+'</div><div class="lab-s" style="margin-top:4px">/ '+fmt(OR.amt)+'</div></div></div>'+
      '<p class="lab-s" style="text-align:center">Dokunarak sayın. Hedefe ulaşınca otomatik gönderilir.</p></div>'+
-     '<button class="btn block" data-a="orEnd">'+ic('checkc')+' Bitir ve Gönder</button><div style="height:40px"></div></div>';
+     '<button class="btn block" data-a="orEnd">'+ic('checkc')+' Bitir ve Gönder</button>'+infoR+infoM+'<div style="height:40px"></div></div>';
   }
   if(OR.st==='done'){
     return '<div class="page">'+head+
@@ -1931,7 +1932,7 @@ function orAct(a,id){
       if(!OS.anon&&OS.name.trim()&&orBad(OS.name)){toast('Bu isim uygun değil. Başka bir isim yazın veya anonim katılın.');return;}
       var cu=$('#orCustom');if(cu&&cu.value){var v=Math.floor(+cu.value);if(v>=1)OR.amt=Math.min(5000,v);}
       if(!(OR.amt>=1)){toast('Miktar seçin');return;}
-      OR.run=0;OR.st='run';renderAll();break;}
+      OR.run=0;OR.st='run';renderAll();$('#view').scrollTop=0;break;}
     case 'orEnd':orFinish();break;
     case 'orAgain':OR.st='setup';OR.run=0;renderAll();orLoad();break;
     case 'orAdmOpen':OR.admOpen=true;OR.admErr='';renderAll();break;
