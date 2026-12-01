@@ -122,7 +122,7 @@ h1,h2,h3,p{margin:0}
 .ringbox>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .ringbox circle{fill:none;stroke-width:9}
 .ringbox .tr{stroke:var(--s4);opacity:.6}
-#ring{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .25s ease-out;filter:drop-shadow(0 0 5px var(--accent))}
+#ring,#orRing{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .25s ease-out;filter:drop-shadow(0 0 5px var(--accent))}
 #sc-count{font:800 68px/1 var(--sans);letter-spacing:-.03em;transition:transform .09s}
 .chain{display:flex;flex-direction:column;gap:7px}
 .ci{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-radius:14px;background:var(--s2);text-align:left;width:100%}
@@ -141,7 +141,7 @@ h1,h2,h3,p{margin:0}
 @keyframes rp{to{transform:scale(3.4);opacity:0}}
 /* form */
 .fld{display:flex;flex-direction:column;gap:7px}
-input[type=text],input[type=number],input[type=email],textarea{width:100%;font:400 15px/1.4 var(--body);color:var(--on);background:var(--s4);border:1px solid transparent;border-radius:12px;padding:12px 14px;outline:none}
+input[type=text],input[type=number],input[type=email],input[type=password],textarea{width:100%;font:400 15px/1.4 var(--body);color:var(--on);background:var(--s4);border:1px solid transparent;border-radius:12px;padding:12px 14px;outline:none}
 input:focus,textarea:focus{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
 input::placeholder,textarea::placeholder{color:var(--out)}
 textarea{resize:none}
@@ -873,7 +873,7 @@ function go(r){
 }
 function curRoute(){
   var h=(location.hash||'#home').slice(1);
-  return ['home','count','add','stats','settings'].indexOf(h)>=0?h:'home';
+  return ['home','count','add','stats','settings','ortak'].indexOf(h)>=0?h:'home';
 }
 window.addEventListener('hashchange',function(){hideGoto();renderAll();$('#view').scrollTop=0;});
 
@@ -890,7 +890,7 @@ function applyTheme(){
   $('#themeIc').innerHTML='<use href="#i-'+(S.set.theme==='dark'?'moon':'sun')+'"/>';
 }
 
-var SUBS={home:'Ana Sayfa',count:'Zikir Çek',add:'Zikir Ekle',stats:'İstatistikler',settings:'Ayarlar'};
+var SUBS={home:'Ana Sayfa',count:'Zikir Çek',add:'Zikir Ekle',stats:'İstatistikler',settings:'Ayarlar',ortak:'Ortak Zikir'};
 function renderAll(){
   route=curRoute();
   applyTheme();
@@ -902,10 +902,12 @@ function renderAll(){
   else if(route==='count')html=pageCount();
   else if(route==='add')html=pageAdd();
   else if(route==='stats')html=pageStats();
+  else if(route==='ortak')html=pageOrtak();
   else html=pageSettings();
   v.innerHTML=html;
   if(route==='count')updateSession();
   applyLang();
+  if(route==='ortak'&&orOn()&&Date.now()-OR.loadedAt>5000){orLoad();}
 }
 
 /* ============ ANA SAYFA ============ */
@@ -958,6 +960,7 @@ function pageHome(){
    '<h1 class="t-lg" style="margin-top:10px">Selamün Aleyküm</h1><p class="muted" style="font-size:14px;margin-top:2px">Gönlünüze ferahlık, gününüze bereket dileriz.</p>'+
    '<div class="stat2"><div><div class="lab-s">'+ic('tap')+' Bugünkü Zikir</div><div class="big acc">'+fmt(td.r)+' <span class="lab-s">adet</span></div></div>'+
    '<div><div class="lab-s">'+ic('checkc')+' Toplam Tamamlanan</div><div class="big" style="color:var(--accent-t)">'+fmt(S.totals.done)+' <span class="lab-s">hedef</span></div></div></div></div>'+
+   orHomeCard()+
    '<div class="chips">'+chip('all','Tümü ('+cnts.all+')')+chip('daily','Günlük Zikirler')+chip('weekly','Haftalık Zikirler')+chip('unlimited','Süresiz Zikirler')+'</div>'+
    '<div class="note">'+ic('clock','acc')+'<span>'+(S.set.autoReset?'Günlük zikirler saat <b style="color:var(--on)">23:50</b>’de otomatik sıfırlanır.':'Otomatik sıfırlama kapalı (Ayarlar’dan açabilirsiniz).')+'</span></div>'+
    (backupDue()?'<div class="card" style="display:flex;flex-direction:column;gap:8px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)"><div class="row" style="align-items:flex-start"><div class="col" style="gap:3px"><span class="t-sm">'+ic('down','acc')+' Yedek almayı unutma</span><span class="lab-s" style="font-size:12px;line-height:1.45">Verilerin yalnızca bu telefonda saklanıyor. Silinirse geri getirilemez.</span></div><button class="iconbtn" data-a="snoozeBackup" aria-label="Kapat"><svg class="ic" viewBox="0 0 24 24" style="transform:rotate(45deg)"><use href="#i-plus2"/></svg></button></div><button class="btn" data-a="shareBackup">'+ic('up')+' Yedek Al</button></div>':'')+
@@ -1581,6 +1584,7 @@ function act(a,id,e,el){
       break;}
     case 'shareBackup':shareBackup();break;
     case 'shareApp':shareApp();break;
+    case 'ortak':case 'orOpen':case 'orBack':case 'orAmt':case 'orAnon':case 'orStart':case 'orEnd':case 'orAgain':case 'orAdmOpen':case 'orAdmClose':case 'orLogin':case 'orLogout':case 'orAdd':case 'orEditT':case 'orReset':case 'orDel':orAct(a,id);break;
     case 'sendContact':sendContact();break;
     case 'snoozeBackup':S.backupSnooze=Date.now()+3*86400000;save();renderAll();break;
     case 'import':$('#fileImport').click();break;
@@ -1596,6 +1600,400 @@ function act(a,id,e,el){
       break;
   }
 }
+
+/* ============ ORTAK ZİKİR (Firebase Realtime Database, REST) ============ */
+// KURULUM: Firebase'de projeyi açtıktan sonra aşağıdaki iki satırı doldurun.
+var FB_URL='https://zikirmatik-d8e8a-default-rtdb.europe-west1.firebasedatabase.app';   // örn. https://zikirmatik-xxxxx-default-rtdb.europe-west1.firebasedatabase.app
+var FB_KEY='AIzaSyCFcq8pvnXdI3S_5F-2NaEJKwZYIFA7ztg';   // Firebase "Web API Key" (yönetici girişi için)
+var ORK='zikirmatik.ortak';
+var OR={st:'list',id:null,rings:null,feed:[],pres:0,err:'',amt:100,run:0,busy:false,loadedAt:0,sent:0,sig:'',lastPing:0,tok:'',tokExp:0,admOpen:false,admErr:'',admBusy:false};
+var OS=(function(){
+  var o={};try{o=JSON.parse(localStorage.getItem(ORK)||'{}')||{};}catch(e){}
+  if(!o.cid){o.cid='c'+Math.random().toString(36).slice(2,12)+Date.now().toString(36).slice(-4);}
+  return {name:o.name||'',anon:!!o.anon,pend:o.pend||[],cid:o.cid,rt:o.rt||'',aem:o.aem||''};
+})();
+var orSkew=0;
+function orSave(){try{localStorage.setItem(ORK,JSON.stringify(OS));}catch(e){}}
+function orOn(){return /^https:\/\//.test(FB_URL);}
+function orJ(url,method,body,form){
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort();},9000);
+  var o={method:method,signal:ctl?ctl.signal:undefined};
+  if(form){o.headers={'Content-Type':'application/x-www-form-urlencoded'};o.body=body;}
+  else if(body!==undefined){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(body);}
+  return fetch(url,o).then(function(r){
+    clearTimeout(to);
+    return r.json().catch(function(){return null;}).then(function(j){
+      if(!r.ok){var e=new Error('http '+r.status);e.status=r.status;e.body=j;throw e;}
+      return j;});
+  },function(e){clearTimeout(to);throw e;});
+}
+function orReq(m,p,b){return orJ(FB_URL.replace(/\/$/,'')+'/'+p,m,b);}
+function orToken(){
+  if(OR.tok&&Date.now()<OR.tokExp-60000)return Promise.resolve(OR.tok);
+  if(!OS.rt||!FB_KEY)return Promise.reject(new Error('noauth'));
+  return orJ('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(FB_KEY),'POST','grant_type=refresh_token&refresh_token='+encodeURIComponent(OS.rt),true).then(function(j){
+    OR.tok=j.id_token;OR.tokExp=Date.now()+(+j.expires_in||3600)*1000;if(j.refresh_token){OS.rt=j.refresh_token;orSave();}return OR.tok;});
+}
+function orAdm(m,p,b){
+  return orToken().then(function(t){return orReq(m,p+(p.indexOf('?')<0?'?':'&')+'auth='+encodeURIComponent(t),b);});
+}
+function orIsAdm(){return !!OS.rt;}
+
+/* ---- uygunsuz isim süzgeci (çok dilli, tam değil: bariz olanları yakalar) ---- */
+var BAD_SUB=['orospu','orosbu','siktir','sikeyim','sikik','sikis','yarrak','amcik','pezevenk','kahpe','gavat','pic kurusu','pickurusu','got veren','gotveren','dalyarak','ibne','pusht','serefsiz','haysiyetsiz','kaltak','arschloch','scheisse','scheiße','wichser','hurensohn','fotze','schwuchtel','schlampe','missgeburt','mistkerl','fick dich','ficken','verpiss','behindert','vollidiot','fuck','fvck','shit','bitch','asshole','motherfucker','bastard','cunt','nigger','nigga','faggot','whore','slut','retard','pussy','dickhead','cocksucker','bullshit','rapist','hitler','alqaeda','putain','merde','connard','salope','encule','mierda','cabron','pendejo','joder','vaffanculo','stronzo','cazzo','sharmuta','sharmoota','manyak','ibn el kalb','ibnelkalb','kus omak','blyat','blyad','pizda','nahui','хуй','сука','пизда','блядь','бляд','ебат','шармута','شرموطة','عاهرة','منيوك','قحبة','عرص','كسمك','كس امك','ابن الكلب','يلعن','زنديق',];
+var BAD_TOK=['amk','aq','sik','gerizekali','salak','aptal','dick','cock','ass','fag','rape','sex','porn','porno','seks','fick','hure','nutte','arsch','spast','كس','زب'];
+function orNorm(s){
+  s=String(s||'').toLowerCase();
+  try{s=s.normalize('NFD').replace(/[̀-ͯ]/g,'');}catch(e){}
+  return s.replace(/ı/g,'i').replace(/ß/g,'ss').replace(/ø/g,'o')
+   .replace(/[0@]/g,function(c){return c==='0'?'o':'a';}).replace(/1|!|\|/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5|\$/g,'s').replace(/7/g,'t').replace(/8/g,'b');
+}
+function orBad(name){
+  var raw=String(name||'');
+  if(!raw.trim())return false;
+  if(/https?:|www\.|\.(com|net|org|de|tr|info|ru)\b|@|[<>{}\[\]\\\/]/i.test(raw))return true;
+  if((raw.match(/\d/g)||[]).length>=6)return true;
+  var n=orNorm(raw);
+  var toks=n.split(/[^a-z؀-ۿЀ-ӿ]+/).filter(Boolean);
+  var i,t;
+  for(i=0;i<toks.length;i++){t=toks[i];if(BAD_TOK.indexOf(t)>=0)return true;}
+  var compact=n.replace(/[^a-z؀-ۿЀ-ӿ]+/g,'');
+  if(BAD_TOK.indexOf(compact)>=0)return true;
+  var coll=compact.replace(/(.)\1+/g,'$1');
+  for(i=0;i<BAD_SUB.length;i++){
+    var b=orNorm(BAD_SUB[i]).replace(/[^a-z؀-ۿЀ-ӿ]+/g,'');
+    if(!b)continue;
+    if(compact.indexOf(b)>=0||coll.indexOf(b.replace(/(.)\1+/g,'$1'))>=0)return true;
+  }
+  return false;
+}
+
+/* ---- veri ---- */
+function orRingArr(){
+  var R=OR.rings||{};
+  return Object.keys(R).filter(function(k){return R[k]&&typeof R[k]==='object';}).map(function(k){
+    var r=R[k];return {id:k,n:String(r.n||''),a:String(r.a||''),m:String(r.m||''),t:Math.max(1,+r.t||100),o:+r.o||0,total:Math.max(0,+r.total||0)};
+  }).sort(function(a,b){return a.o-b.o;});
+}
+function orCur(){var a=orRingArr();for(var i=0;i<a.length;i++){if(a[i].id===OR.id)return a[i];}return null;}
+function orLoad(){
+  if(!orOn())return Promise.resolve();
+  OR.loadedAt=Date.now();
+  var det=OR.st!=='list'&&OR.id;
+  var p=orReq('GET','rings.json').then(function(d){OR.rings=d||{};OR.err='';});
+  var q=det?orReq('GET','feed/'+encodeURIComponent(OR.id)+'.json?orderBy=%22%24key%22&limitToLast=8').then(function(d){
+      OR.feed=d?Object.keys(d).sort().reverse().map(function(k){return d[k];}).filter(Boolean):[];}).catch(function(){}):Promise.resolve();
+  var w=det?orReq('GET','presence/'+encodeURIComponent(OR.id)+'.json').then(function(d){
+      var lim=Date.now()+orSkew-100000,c=0;if(d){Object.keys(d).forEach(function(k){if(+d[k]>lim)c++;});}OR.pres=c;}).catch(function(){}):Promise.resolve();
+  return Promise.all([p,q,w]).then(function(){orPaint();},function(){OR.err='Bağlantı kurulamadı. İnternetinizi kontrol edin.';OR.sig='';orPaint();});
+}
+function orPing(){
+  if(OR.st==='list'||!OR.id||!orOn())return;
+  OR.lastPing=Date.now();
+  orReq('PUT','presence/'+encodeURIComponent(OR.id)+'/'+OS.cid+'.json',{'.sv':'timestamp'}).then(function(ts){if(typeof ts==='number')orSkew=ts-Date.now();}).catch(function(){});
+}
+function orLeave(id){if(id&&orOn()){orReq('DELETE','presence/'+encodeURIComponent(id)+'/'+OS.cid+'.json').catch(function(){});}}
+function orFlush(){
+  if(!orOn()||OR.busy||!OS.pend.length)return Promise.resolve();
+  OR.busy=true;
+  var it=OS.pend[0];
+  return orReq('PUT','rings/'+encodeURIComponent(it.r)+'/total.json',{'.sv':{increment:it.c}}).then(function(){
+    orReq('POST','feed/'+encodeURIComponent(it.r)+'.json',{n:it.n||'',c:it.c,t:{'.sv':'timestamp'}}).catch(function(){});
+    OS.pend.shift();orSave();OR.busy=false;return orFlush();
+  },function(e){
+    if(e&&e.status>=400&&e.status<500){OS.pend.shift();orSave();}   // reddedilen kayıt sonsuza kadar beklemesin
+    OR.busy=false;
+  });
+}
+function orName(){return OS.anon?'':String(OS.name||'').trim().slice(0,24);}
+function orQueue(rid,c){
+  var nm=orName();
+  while(c>0){var k=Math.min(1000,c);OS.pend.push({r:rid,c:k,n:nm});c-=k;}
+  orSave();
+}
+function orFinish(){
+  var c=OR.run;
+  if(c>0){orQueue(OR.id,c);}
+  OR.sent=c;OR.run=0;OR.st='done';
+  if(c>0){vib(endVib(true),true);}
+  renderAll();
+  orFlush().then(function(){return orLoad();}).then(function(){if(route==='ortak')renderAll();});
+}
+function orOpenRing(id){
+  OR.id=id;OR.st='setup';OR.feed=[];OR.pres=0;
+  renderAll();orPing();orLoad();
+}
+function orBackToList(){
+  var id=OR.id;
+  if(OR.st==='run'&&OR.run>0){orQueue(OR.id,OR.run);toast('Çektiğiniz '+OR.run+' adet gönderiliyor');OR.run=0;orFlush();}
+  OR.st='list';OR.id=null;OR.sig='';renderAll();orLeave(id);orLoad();
+}
+
+/* ---- görünüm ---- */
+function orProgress(r){
+  var cur=r.total%r.t,rounds=Math.floor(r.total/r.t);
+  return {cur:cur,rounds:rounds,pct:Math.floor(cur/r.t*100)};
+}
+function orMini(pct){
+  var C=2*Math.PI*18;
+  return '<svg viewBox="0 0 44 44" width="46" height="46" style="flex:none"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--s4)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct/100)).toFixed(1)+'" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on)" font-family="var(--sans)">%'+pct+'</text></svg>';
+}
+function orProgHtml(r){
+  var p=orProgress(r);
+  return '<div class="row" style="align-items:baseline"><div class="big acc">'+fmt(p.cur)+' <span class="lab-s">/ '+fmt(r.t)+'</span></div><span class="t-sm acc">%'+p.pct+'</span></div>'+
+   '<div class="bar" style="margin:8px 0"><i style="width:'+p.pct+'%"></i></div>'+
+   '<p class="lab-s" style="font-size:12px;line-height:1.5">Bu halka '+fmt(p.rounds)+' kere tamamlandı — şu an '+fmt(p.rounds+1)+'. halka. Toplam: '+fmt(r.total)+'</p>';
+}
+function orPresHtml(){
+  var n=Math.max(OR.pres,OR.st==='list'?0:1);
+  return '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#22a55a;margin-right:7px"></span>Şu anda '+n+' kişi bu halkada';
+}
+function orAgo(t){
+  var s=Math.max(0,Math.round((Date.now()+orSkew-(+t||0))/1000));
+  if(s<60)return 'az önce';
+  if(s<3600)return Math.floor(s/60)+' dk önce';
+  if(s<86400)return Math.floor(s/3600)+' sa önce';
+  return Math.floor(s/86400)+' gün önce';
+}
+function orFeedHtml(){
+  if(!OR.feed.length)return '<div class="lab-s" style="padding:6px 0">Henüz katılım yok. İlk katılan siz olun.</div>';
+  return OR.feed.map(function(f){
+    return '<div class="row" style="padding:7px 0;border-top:1px solid var(--s4)"><span class="lab" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(f.n?esc(f.n):'<span class="muted">Anonim</span>')+'</span><span class="lab-s" style="white-space:nowrap">+'+fmt(f.c)+' • '+orAgo(f.t)+'</span></div>';
+  }).join('');
+}
+function orHero(){
+  return '<div class="hero"><div class="row"><span class="row lab acc" style="gap:6px;text-transform:uppercase">'+ic('verified')+' Hep Birlikte</span>'+
+   (OS.pend.length?'<span class="pill" style="font-size:10px">'+OS.pend.length+' gönderim bekliyor</span>':'')+'</div>'+
+   '<h1 class="t-lg" style="margin-top:10px">Ortak Zikir</h1>'+
+   '<p class="muted" style="font-size:14px;margin-top:2px;line-height:1.5">Zikir halkalarına katılın: hedef birlikte belirlenir, sayaç herkesin katkısıyla ilerler.</p></div>';
+}
+function orAdminBox(){
+  if(!OR.admOpen&&!orIsAdm())return '<button class="btn ghost" data-a="orAdmOpen" style="align-self:center;font-size:11px;padding:7px 14px">Yönetici girişi</button>';
+  if(!orIsAdm()){
+    return '<div class="card flat col" style="gap:8px"><span class="t-sm">Yönetici girişi</span>'+
+     '<input type="email" id="adE" placeholder="E-posta" autocomplete="username" value="'+esc(OS.aem)+'">'+
+     '<input type="password" id="adP" placeholder="Şifre" autocomplete="current-password">'+
+     (OR.admErr?'<div class="lab-s" style="color:var(--err)">'+esc(OR.admErr)+'</div>':'')+
+     '<div class="row"><button class="btn ghost" data-a="orAdmClose">Vazgeç</button><button class="btn" data-a="orLogin">Giriş</button></div></div>';
+  }
+  var opts='<option value="">— Yeni / boş —</option>'+S.zikirs.map(function(z,i){return '<option value="'+i+'">'+esc(z.name)+'</option>';}).join('');
+  return '<div class="card col" style="gap:8px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)"><div class="row"><span class="t-sm">Yönetici: Halka ekle</span><button class="btn ghost" data-a="orLogout" style="padding:6px 12px;font-size:11px">Çıkış</button></div>'+
+   '<label class="lab-s">Uygulamadaki zikirlerden seç</label><select id="adSel" style="width:100%;font:400 15px var(--body);color:var(--on);background:var(--s4);border:0;border-radius:12px;padding:12px 14px">'+opts+'</select>'+
+   '<input type="text" id="adN" placeholder="Halka adı" maxlength="80">'+
+   '<textarea id="adA" rows="2" placeholder="Arapça (isteğe bağlı)" style="direction:rtl"></textarea>'+
+   '<textarea id="adM" rows="2" placeholder="Meal / açıklama (isteğe bağlı)"></textarea>'+
+   '<input type="number" id="adT" inputmode="numeric" placeholder="Halka hedefi (örn. 100)" min="1">'+
+   (OR.admErr?'<div class="lab-s" style="color:var(--err)">'+esc(OR.admErr)+'</div>':'')+
+   '<button class="btn block" data-a="orAdd">'+ic('plus2')+' Halkayı Ekle</button></div>';
+}
+function orList(){
+  var arr=orRingArr(),body;
+  if(OR.rings===null&&!OR.err)body='<div class="empty">Yükleniyor…</div>';
+  else if(!arr.length)body='<div class="empty">'+(OR.err?'':'Henüz halka yok.')+'</div>';
+  else body=arr.map(function(r){
+    var p=orProgress(r);
+    return '<button class="card row" data-a="orOpen" data-id="'+esc(r.id)+'" style="width:100%;text-align:left;gap:12px">'+orMini(p.pct)+
+     '<div class="col" style="flex:1;min-width:0"><span class="t-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.n)+'</span>'+
+     '<span class="lab-s">'+fmt(p.rounds)+' halka tamamlandı • '+fmt(r.total)+' toplam</span></div>'+
+     '<svg class="ic" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>';
+  }).join('');
+  return '<div class="page">'+orHero()+
+   (OR.err?'<div class="note" style="color:var(--err)">'+esc(OR.err)+'</div>':'')+
+   '<div class="col" style="gap:10px">'+body+'</div>'+
+   '<div class="note">'+ic('clock','acc')+'<span>Ortak Zikir internet gerektirir. Normal zikir çekme internetsiz çalışır.</span></div>'+
+   orAdminBox()+'<div style="height:56px"></div></div>';
+}
+function orBack(){return '<button class="btn ghost" data-a="orBack" style="align-self:flex-start;padding:7px 14px">← Ortak Zikir</button>';}
+function orDetail(){
+  var r=orCur();
+  if(!r){return '<div class="page">'+orBack()+'<div class="empty">'+(OR.rings===null?'Yükleniyor…':'Bu halka bulunamadı.')+'</div></div>';}
+  var head=orBack()+
+   '<div class="col" style="gap:4px"><h1 class="t-lg">'+esc(r.n)+'</h1></div>'+
+   '<div id="orPres" class="lab-s" style="font-size:13px;display:flex;align-items:center">'+orPresHtml()+'</div>'+
+   '<div class="card" id="orProg">'+orProgHtml(r)+'</div>';
+  var info=(r.a?'<div class="card"><div class="arabic" style="font-size:26px;text-align:center;color:var(--accent-t);line-height:1.9">'+esc(r.a)+'</div></div>':'')+
+   (r.m?'<div class="card"><p class="txt" style="font-size:14px;line-height:1.6;color:var(--var)">'+esc(r.m)+'</p></div>':'');
+  var feed='<div class="card"><div class="t-sm" style="margin-bottom:4px">Son katılanlar</div><div id="orFeed">'+orFeedHtml()+'</div></div>';
+  if(OR.st==='run'){
+    var C=2*Math.PI*96,pr=Math.min(1,OR.run/OR.amt);
+    return '<div class="page">'+head+
+     '<div id="orRun" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0;touch-action:manipulation">'+
+     '<div class="ringbox" id="orTap"><div class="halo"></div><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="96"/><circle id="orRing" cx="100" cy="100" r="96" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pr)).toFixed(1)+'"/></svg>'+
+     '<div class="disc"><div id="orN" style="font:800 68px/1 var(--sans);letter-spacing:-.03em">'+OR.run+'</div><div class="lab-s" style="margin-top:4px">/ '+fmt(OR.amt)+'</div></div></div>'+
+     '<p class="lab-s" style="text-align:center">Dokunarak sayın. Hedefe ulaşınca otomatik gönderilir.</p></div>'+
+     '<button class="btn block" data-a="orEnd">'+ic('checkc')+' Bitir ve Gönder</button>'+info+'<div style="height:40px"></div></div>';
+  }
+  if(OR.st==='done'){
+    return '<div class="page">'+head+
+     '<div class="card col" style="gap:8px;align-items:center;text-align:center"><span class="t-lg acc">'+(OR.sent>0?'Allah kabul etsin':'Katılım yok')+'</span>'+
+     (OR.sent>0?'<span class="muted" style="font-size:14px">'+fmt(OR.sent)+' adet ortak halkaya eklendi.'+(OS.pend.length?'<br>İnternet gelince otomatik gönderilecek.':'')+'</span>':'')+
+     '<button class="btn block" data-a="orAgain">'+ic('play')+' Tekrar Çek</button>'+
+     '<button class="btn block soft" data-a="orBack">Halkalara Dön</button></div>'+feed+info+'<div style="height:40px"></div></div>';
+  }
+  var chips=[10,33,100,500,1000].map(function(n){return '<button class="chip'+(OR.amt===n?' on':'')+'" data-a="orAmt" data-id="'+n+'">'+fmt(n)+'</button>';}).join('');
+  var adm=orIsAdm()?'<div class="card flat row" style="gap:8px;flex-wrap:wrap"><span class="lab-s">Yönetici</span><span class="row" style="gap:6px">'+
+     '<button class="btn ghost" data-a="orEditT" style="padding:6px 12px;font-size:11px">Hedef</button>'+
+     '<button class="btn ghost" data-a="orReset" style="padding:6px 12px;font-size:11px">Sıfırla</button>'+
+     '<button class="btn danger" data-a="orDel" style="padding:6px 12px;font-size:11px">Sil</button></span></div>':'';
+  return '<div class="page">'+head+info+
+   '<div class="card col" style="gap:10px"><span class="t-sm">Ne kadar çekeceksiniz?</span>'+
+   '<div class="chips" style="flex-wrap:wrap">'+chips+'</div>'+
+   '<input type="number" id="orCustom" inputmode="numeric" min="1" max="5000" placeholder="Veya kendiniz yazın (en çok 5.000)">'+
+   '<span class="t-sm" style="margin-top:4px">Katılım şekli</span>'+
+   '<div class="chips"><button class="chip'+(OS.anon?'':' on')+'" data-a="orAnon" data-id="0">İsmimle</button><button class="chip'+(OS.anon?' on':'')+'" data-a="orAnon" data-id="1">Anonim</button></div>'+
+   (OS.anon?'':'<input type="text" id="orName" maxlength="24" placeholder="Adınız (boş bırakırsanız anonim)" value="'+esc(OS.name)+'">')+
+   '<p class="lab-s" style="line-height:1.5">İsim yazarsanız “Son katılanlar” listesinde herkese görünür ve sunucuda saklanır. Anonim katılırsanız isim kaydedilmez.</p>'+
+   '<button class="btn block" data-a="orStart">'+ic('play')+' Başla</button></div>'+feed+adm+'<div style="height:40px"></div></div>';
+}
+function pageOrtak(){
+  if(!orOn()){
+    return '<div class="page">'+orHero()+'<div class="empty">Ortak Zikir çok yakında.</div></div>';
+  }
+  return OR.st==='list'?orList():orDetail();
+}
+function orKeep(fn){var v=$('#view'),s=v.scrollTop;fn();v.scrollTop=s;}
+function orPaint(){
+  if(route!=='ortak')return;
+  if(OR.st==='list'){
+    var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+    var sig=JSON.stringify(OR.rings)+'|'+OR.err+'|'+OS.pend.length;
+    if(sig!==OR.sig){OR.sig=sig;orKeep(renderAll);}
+    return;
+  }
+  var r=orCur();
+  if(!r){if(OR.rings!==null){OR.st='list';OR.id=null;orKeep(renderAll);}return;}
+  var a=$('#orProg');if(a)a.innerHTML=orProgHtml(r);
+  var f=$('#orFeed');if(f)f.innerHTML=orFeedHtml();
+  var p=$('#orPres');if(p)p.innerHTML=orPresHtml();
+  if(!a&&!$('#orRun')){orKeep(renderAll);}
+}
+
+/* ---- sayım ---- */
+document.addEventListener('pointerdown',function(e){
+  if(route!=='ortak'||OR.st!=='run'||!e.isPrimary)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(!e.target.closest('#view')||e.target.closest('button,a,input,nav,header,.card'))return;
+  OR.run++;vib(22);playTap();
+  var n=$('#orN');if(n)n.textContent=OR.run;
+  var C=2*Math.PI*96,rg=$('#orRing');if(rg)rg.setAttribute('stroke-dashoffset',(C*(1-Math.min(1,OR.run/OR.amt))).toFixed(1));
+  var d=$('#orTap .disc');if(d){d.classList.add('press');setTimeout(function(){d.classList.remove('press');},90);}
+  if(OR.run>=OR.amt){orFinish();}
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='orName'){OS.name=t.value.slice(0,24);orSave();}
+  else if(t.id==='orCustom'){
+    var v=Math.floor(+t.value);
+    if(v>=1){OR.amt=Math.min(5000,v);$$('[data-a=orAmt]').forEach(function(b){b.classList.remove('on');});}
+  }
+});
+document.addEventListener('change',function(e){
+  if(e.target.id!=='adSel')return;
+  var z=S.zikirs[+e.target.value];if(!z)return;
+  $('#adN').value=z.name||'';$('#adA').value=z.arabic||'';$('#adM').value=z.sub||'';
+  $('#adT').value=Math.max.apply(null,z.targets||[100])||100;
+});
+function orCommitPartial(){
+  if(route==='ortak'&&OR.st==='run'&&OR.run>0&&OR.id){orQueue(OR.id,OR.run);OR.run=0;OR.st='setup';orFlush();}
+}
+window.addEventListener('pagehide',function(){orCommitPartial();if(OR.id)orLeave(OR.id);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){orCommitPartial();}});
+window.addEventListener('online',function(){orFlush().then(function(){if(route==='ortak')orLoad();});});
+setInterval(function(){
+  if(!orOn()||document.visibilityState!=='visible')return;
+  if(OS.pend.length)orFlush();
+  if(route==='ortak'){
+    if(OR.st==='run')return;
+    if(OR.id&&Date.now()-OR.lastPing>40000)orPing();
+    orLoad();
+  }
+},7000);
+
+/* ---- eylemler ---- */
+function orAct(a,id){
+  switch(a){
+    case 'ortak':OR.st='list';OR.id=null;OR.sig='';go('ortak');orLoad();break;
+    case 'orOpen':orOpenRing(id);break;
+    case 'orBack':orBackToList();break;
+    case 'orAmt':OR.amt=+id;{var c=$('#orCustom');if(c)c.value='';}$$('[data-a=orAmt]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-id')===String(id));});break;
+    case 'orAnon':OS.anon=id==='1';orSave();renderAll();break;
+    case 'orStart':{
+      if(!OS.anon&&OS.name.trim()&&orBad(OS.name)){toast('Bu isim uygun değil. Başka bir isim yazın veya anonim katılın.');return;}
+      var cu=$('#orCustom');if(cu&&cu.value){var v=Math.floor(+cu.value);if(v>=1)OR.amt=Math.min(5000,v);}
+      if(!(OR.amt>=1)){toast('Miktar seçin');return;}
+      OR.run=0;OR.st='run';renderAll();break;}
+    case 'orEnd':orFinish();break;
+    case 'orAgain':OR.st='setup';OR.run=0;renderAll();orLoad();break;
+    case 'orAdmOpen':OR.admOpen=true;OR.admErr='';renderAll();break;
+    case 'orAdmClose':OR.admOpen=false;OR.admErr='';renderAll();break;
+    case 'orLogin':{
+      var em=($('#adE')||{}).value||'',pw=($('#adP')||{}).value||'';
+      if(!em||!pw){OR.admErr='E-posta ve şifre girin.';renderAll();return;}
+      if(!FB_KEY){OR.admErr='FB_KEY tanımlı değil.';renderAll();return;}
+      orJ('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(FB_KEY),'POST',{email:em.trim(),password:pw,returnSecureToken:true}).then(function(j){
+        OS.rt=j.refreshToken;OS.aem=em.trim();OR.tok=j.idToken;OR.tokExp=Date.now()+(+j.expiresIn||3600)*1000;orSave();OR.admErr='';OR.admOpen=true;renderAll();toast('Yönetici girişi yapıldı');
+      },function(e){OR.admErr=(e&&e.body&&e.body.error&&/PASSWORD|EMAIL|CREDENTIAL/.test(e.body.error.message||''))?'E-posta veya şifre hatalı.':'Giriş yapılamadı.';renderAll();});
+      break;}
+    case 'orLogout':OS.rt='';OR.tok='';OR.tokExp=0;OR.admOpen=false;orSave();renderAll();break;
+    case 'orAdd':{
+      var n=($('#adN').value||'').trim(),t=Math.floor(+$('#adT').value);
+      if(!n){OR.admErr='Halka adı yazın.';renderAll();return;}
+      if(!(t>=1)){OR.admErr='Geçerli bir hedef yazın.';renderAll();return;}
+      var body={n:n.slice(0,80),a:($('#adA').value||'').trim().slice(0,600),m:($('#adM').value||'').trim().slice(0,800),t:Math.min(t,10000000),o:Date.now(),total:0};
+      orAdm('POST','rings.json',body).then(function(){OR.admErr='';OR.sig='';toast('Halka eklendi');return orLoad();},function(e){OR.admErr=(e&&e.status===401)||(e&&e.status===403)?'Yetki yok: kurallardaki yönetici e-postasını kontrol edin.':'Eklenemedi.';renderAll();});
+      break;}
+    case 'orEditT':{
+      var r=orCur();if(!r)return;
+      var s=window.prompt('Yeni halka hedefi:',String(r.t));if(s===null)return;
+      var nt=Math.floor(+s);if(!(nt>=1)){toast('Geçersiz hedef');return;}
+      orAdm('PUT','rings/'+encodeURIComponent(r.id)+'/t.json',Math.min(nt,10000000)).then(function(){toast('Hedef güncellendi');return orLoad();},function(){toast('Güncellenemedi');});
+      break;}
+    case 'orReset':{
+      var r2=orCur();if(!r2)return;
+      if(!confirmBox('Bu halkanın sayacı sıfırlanıp baştan başlasın mı?'))return;
+      orAdm('PUT','rings/'+encodeURIComponent(r2.id)+'/total.json',0).then(function(){toast('Halka sıfırlandı');return orLoad();},function(){toast('Sıfırlanamadı');});
+      break;}
+    case 'orDel':{
+      var r3=orCur();if(!r3)return;
+      if(!confirmBox('“'+r3.n+'” halkası silinsin mi? Bu işlem geri alınamaz.'))return;
+      orAdm('DELETE','rings/'+encodeURIComponent(r3.id)+'.json').then(function(){orAdm('DELETE','feed/'+encodeURIComponent(r3.id)+'.json').catch(function(){});toast('Halka silindi');OR.st='list';OR.id=null;OR.sig='';renderAll();return orLoad();},function(){toast('Silinemedi');});
+      break;}
+  }
+}
+function orHomeCard(){
+  return '<button class="card row" data-a="ortak" style="width:100%;text-align:left;gap:12px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)"><span class="acc">'+ic('verified')+'</span>'+
+   '<div class="col" style="flex:1"><span class="t-sm">Ortak Zikir</span><span class="lab-s">Hep birlikte zikir halkalarına katılın</span></div>'+
+   '<svg class="ic" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>';
+}
+(function(){
+  var T={
+   'Ortak Zikir':['Shared Dhikr','Gemeinsamer Zikir'],
+   'Hep birlikte zikir halkalarına katılın':['Join dhikr circles together','Nehmt gemeinsam an Zikir-Kreisen teil'],
+   'Ortak Zikir çok yakında.':['Shared Dhikr is coming soon.','Gemeinsamer Zikir kommt bald.'],
+   'Zikir halkalarına katılın: hedef birlikte belirlenir, sayaç herkesin katkısıyla ilerler.':['Join dhikr circles: the goal is set together and the counter grows with everyone’s contribution.','Nehmt an Zikir-Kreisen teil: Das Ziel wird gemeinsam gesetzt, der Zähler wächst mit dem Beitrag aller.'],
+   'Hep Birlikte':['Together','Gemeinsam'],
+   '← Ortak Zikir':['← Shared Dhikr','← Gemeinsamer Zikir'],
+   'Yükleniyor…':['Loading…','Lädt…'],
+   'Henüz halka yok.':['No circles yet.','Noch keine Kreise.'],
+   'Ne kadar çekeceksiniz?':['How many will you recite?','Wie viele sprechen Sie?'],
+   'Katılım şekli':['Participate as','Teilnahme als'],
+   'İsmimle':['With my name','Mit meinem Namen'],
+   'Anonim':['Anonymous','Anonym'],
+   'Başla':['Start','Start'],
+   'Son katılanlar':['Recent participants','Zuletzt Teilgenommen'],
+   'Henüz katılım yok. İlk katılan siz olun.':['No participants yet. Be the first.','Noch keine Teilnahme. Seien Sie der Erste.'],
+   'Bitir ve Gönder':['Finish & Send','Beenden & Senden'],
+   'Dokunarak sayın. Hedefe ulaşınca otomatik gönderilir.':['Tap to count. It is sent automatically when you reach your goal.','Zum Zählen tippen. Beim Erreichen des Ziels wird automatisch gesendet.'],
+   'Allah kabul etsin':['May Allah accept it','Möge Allah es annehmen'],
+   'Tekrar Çek':['Count Again','Nochmal zählen'],
+   'Halkalara Dön':['Back to Circles','Zurück zu den Kreisen'],
+   'Yönetici girişi':['Admin login','Admin-Anmeldung'],
+   'Ortak Zikir internet gerektirir. Normal zikir çekme internetsiz çalışır.':['Shared Dhikr needs internet. Normal counting works offline.','Gemeinsamer Zikir braucht Internet. Das normale Zählen funktioniert offline.'],
+   'İsim yazarsanız “Son katılanlar” listesinde herkese görünür ve sunucuda saklanır. Anonim katılırsanız isim kaydedilmez.':['If you enter a name it is visible to everyone in “Recent participants” and stored on the server. If you join anonymously, no name is stored.','Wenn Sie einen Namen eingeben, ist er für alle unter „Zuletzt Teilgenommen“ sichtbar und wird auf dem Server gespeichert. Bei anonymer Teilnahme wird kein Name gespeichert.'],
+   'Bağlantı kurulamadı. İnternetinizi kontrol edin.':['Could not connect. Please check your internet.','Verbindung fehlgeschlagen. Bitte Internet prüfen.']
+  };
+  Object.keys(T).forEach(function(k){I18N[k]=T[k];});
+})();
 
 /* ============ başlat ============ */
 try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}}catch(e){}
